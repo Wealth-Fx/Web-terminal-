@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forex Trading Account Growth Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #334155;
+        }
+        
+        h1 {
+            color: #38bdf8;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .stats-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: #1e293b;
+            border-radius: 10px;
+            padding: 20px;
+            flex: 1;
+            min-width: 200px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-card h3 {
+            color: #cbd5e1;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+        
+        .progress-section {
+            background: #1e293b;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        
+        .progress-bar-container {
+            height: 20px;
+            background: #334155;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #0ea5e9, #3b82f6);
+            border-radius: 10px;
+            transition: width 1s ease-in-out;
+            position: relative;
+        }
+        
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+        
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 1100px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .table-container {
+            background: #1e293b;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+        
+        .table-container h2 {
+            color: #38bdf8;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background-color: #0f172a;
+            color: #cbd5e1;
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #334155;
+        }
+        
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #334155;
+            color: #e2e8f0;
+        }
+        
+        tr:hover {
+            background-color: #2d3748;
+        }
+        
+        .level-cell {
+            font-weight: bold;
+            color: #38bdf8;
+        }
+        
+        .completed-cell {
+            text-align: center;
+        }
+        
+        .completed-icon {
+            color: #10b981;
+            font-size: 1.2rem;
+        }
+        
+        .chart-container {
+            background: #1e293b;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            height: 500px;
+        }
+        
+        .chart-container h2 {
+            color: #38bdf8;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chart-wrapper {
+            height: 400px;
+            position: relative;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #334155;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+        
+        .profit {
+            color: #10b981;
+            font-weight: 600;
+        }
+        
+        .risk {
+            color: #ef4444;
+            font-weight: 600;
+        }
+        
+        .percentage {
+            color: #f59e0b;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-chart-line"></i> Forex Trading Account Growth Tracker</h1>
+            <p class="subtitle">Track your trading progress from $20 to $52,404 through 30 risk-managed levels. Each level targets approximately 30% profit with controlled risk exposure.</p>
+        </header>
+        
+        <div class="stats-container">
+            <div class="stat-card">
+                <h3><i class="fas fa-wallet"></i> Starting Balance</h3>
+                <div class="stat-value">$20.00</div>
+            </div>
+            <div class="stat-card">
+                <h3><i class="fas fa-bullseye"></i> Target Balance</h3>
+                <div class="stat-value">$52,404.00</div>
+            </div>
+            <div class="stat-card">
+                <h3><i class="fas fa-arrow-up"></i> Total Growth</h3>
+                <div class="stat-value">261,920%</div>
+            </div>
+            <div class="stat-card">
+                <h3><i class="fas fa-layer-group"></i> Levels Completed</h3>
+                <div class="stat-value">30/30</div>
+            </div>
+        </div>
+        
+        <div class="progress-section">
+            <div class="progress-header">
+                <h3>Overall Progress to Target</h3>
+                <span id="progress-percent">100%</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar" style="width: 100%;"></div>
+            </div>
+            <div class="progress-labels">
+                <span>Starting: $20.00</span>
+                <span>Current: $52,404.00</span>
+            </div>
+        </div>
+        
+        <div class="content-grid">
+            <div class="table-container">
+                <h2><i class="fas fa-table"></i> Trading Levels</h2>
+                <table id="trading-table">
+                    <thead>
+                        <tr>
+                            <th>Level</th>
+                            <th>Balance</th>
+                            <th>Profit Target</th>
+                            <th>% Target</th>
+                            <th>Ending Balance</th>
+                            <th>Risk</th>
+                            <th>Completed</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Table rows will be generated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="chart-container">
+                <h2><i class="fas fa-chart-area"></i> Account Growth Chart</h2>
+                <div class="chart-wrapper">
+                    <canvas id="growth-chart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Forex Trading Account Growth Tracker | Data represents a 30-level trading challenge with consistent 30% profit targets</p>
+            <p><i class="fas fa-exclamation-triangle"></i> Trading involves risk. Only trade with capital you can afford to lose.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Trading data from the image
+        const tradingData = [
+            { level: 1, balance: 20, profitTarget: 6, percentage: "30%", endingBalance: 26, risk: 4.5, completed: true },
+            { level: 2, balance: 26, profitTarget: 8, percentage: "31%", endingBalance: 34, risk: 6, completed: true },
+            { level: 3, balance: 34, profitTarget: 10, percentage: "29%", endingBalance: 44, risk: 8, completed: true },
+            { level: 4, balance: 44, profitTarget: 14, percentage: "32%", endingBalance: 58, risk: 10, completed: true },
+            { level: 5, balance: 58, profitTarget: 18, percentage: "31%", endingBalance: 76, risk: 14, completed: true },
+            { level: 6, balance: 76, profitTarget: 22, percentage: "29%", endingBalance: 98, risk: 18, completed: true },
+            { level: 7, balance: 98, profitTarget: 28, percentage: "29%", endingBalance: 126, risk: 22, completed: true },
+            { level: 8, balance: 126, profitTarget: 38, percentage: "30%", endingBalance: 164, risk: 28, completed: true },
+            { level: 9, balance: 164, profitTarget: 48, percentage: "29%", endingBalance: 212, risk: 38, completed: true },
+            { level: 10, balance: 212, profitTarget: 64, percentage: "30%", endingBalance: 276, risk: 48, completed: true },
+            { level: 11, balance: 276, profitTarget: 82, percentage: "30%", endingBalance: 358, risk: 64, completed: true },
+            { level: 12, balance: 358, profitTarget: 108, percentage: "30%", endingBalance: 466, risk: 82, completed: true },
+            { level: 13, balance: 466, profitTarget: 140, percentage: "30%", endingBalance: 606, risk: 108, completed: true },
+            { level: 14, balance: 606, profitTarget: 182, percentage: "30%", endingBalance: 788, risk: 140, completed: true },
+            { level: 15, balance: 788, profitTarget: 236, percentage: "30%", endingBalance: 1024, risk: 182, completed: true },
+            { level: 16, balance: 1024, profitTarget: 308, percentage: "30%", endingBalance: 1332, risk: 236, completed: true },
+            { level: 17, balance: 1332, profitTarget: 400, percentage: "30%", endingBalance: 1732, risk: 308, completed: true },
+            { level: 18, balance: 1732, profitTarget: 520, percentage: "30%", endingBalance: 2252, risk: 400, completed: true },
+            { level: 19, balance: 2252, profitTarget: 674, percentage: "30%", endingBalance: 2926, risk: 520, completed: true },
+            { level: 20, balance: 2926, profitTarget: 878, percentage: "30%", endingBalance: 3804, risk: 674, completed: true },
+            { level: 21, balance: 3804, profitTarget: 1140, percentage: "30%", endingBalance: 4944, risk: 878, completed: true },
+            { level: 22, balance: 4944, profitTarget: 1482, percentage: "30%", endingBalance: 6426, risk: 1140, completed: true },
+            { level: 23, balance: 6426, profitTarget: 1928, percentage: "30%", endingBalance: 8354, risk: 1482, completed: true },
+            { level: 24, balance: 8354, profitTarget: 2506, percentage: "30%", endingBalance: 10860, risk: 1928, completed: true },
+            { level: 25, balance: 10860, profitTarget: 3256, percentage: "30%", endingBalance: 14116, risk: 2506, completed: true },
+            { level: 26, balance: 14116, profitTarget: 4234, percentage: "30%", endingBalance: 18350, risk: 3256, completed: true },
+            { level: 27, balance: 18350, profitTarget: 5504, percentage: "30%", endingBalance: 23854, risk: 4234, completed: true },
+            { level: 28, balance: 23854, profitTarget: 7156, percentage: "30%", endingBalance: 31010, risk: 5504, completed: true },
+            { level: 29, balance: 31010, profitTarget: 9302, percentage: "30%", endingBalance: 40312, risk: 7156, completed: true },
+            { level: 30, balance: 40312, profitTarget: 12092, percentage: "30%", endingBalance: 52404, risk: 9302, completed: true }
+        ];
+
+        // Populate the table with data
+        const tableBody = document.getElementById('table-body');
+        
+        tradingData.forEach(item => {
+            const row = document.createElement('tr');
+            
+            row.innerHTML = `
+                <td class="level-cell">${item.level}</td>
+                <td>$${item.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td class="profit">$${item.profitTarget.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td class="percentage">${item.percentage}</td>
+                <td>$${item.endingBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td class="risk">$${item.risk.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td class="completed-cell"><i class="fas fa-check completed-icon"></i></td>
+            `;
+            
+            tableBody.appendChild(row);
+        });
+
+        // Create the growth chart
+        const ctx = document.getElementById('growth-chart').getContext('2d');
+        
+        // Extract data for the chart
+        const levels = tradingData.map(item => item.level);
+        const balances = tradingData.map(item => item.balance);
+        const endingBalances = tradingData.map(item => item.endingBalance);
+        
+        // Add the final ending balance to the chart
+        const chartBalances = [...balances];
+        chartBalances.push(tradingData[tradingData.length-1].endingBalance);
+        
+        const chartLabels = [...levels.map(level => `Level ${level}`)];
+        chartLabels.push('Final');
+        
+        const growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: chartLabels,
+                datasets: [
+                    {
+                        label: 'Account Balance',
+                        data: chartBalances,
+                        borderColor: '#0ea5e9',
+                        backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Profit per Level',
+                        data: tradingData.map(item => item.profitTarget),
+                        borderColor: '#10b981',
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        fill: false,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#e2e8f0',
+                            font: {
+                                size: 14
+                            }
+                        }
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        backgroundColor: '#1e293b',
+                        titleColor: '#cbd5e1',
+                        bodyColor: '#e2e8f0',
+                        borderColor: '#334155',
+                        borderWidth: 1,
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                label += '$' + context.parsed.y.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            color: '#94a3b8',
+                            maxTicksLimit: 10
+                        },
+                        grid: {
+                            color: '#334155'
+                        }
+                    },
+                    y: {
+                        type: 'logarithmic',
+                        ticks: {
+                            color: '#94a3b8',
+                            callback: function(value) {
+                                return '$' + value.toLocaleString('en-US');
+                            }
+                        },
+                        grid: {
+                            color: '#334155'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Animate progress bar on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const progressBar = document.getElementById('progress-bar');
+            const progressPercent = document.getElementById('progress-percent');
+            
+            // Reset width to 0 for animation
+            progressBar.style.width = '0%';
+            progressPercent.textContent = '0%';
+            
+            // Animate to 100% after a short delay
+            setTimeout(() => {
+                progressBar.style.width = '100%';
+                progressPercent.textContent = '100%';
+            }, 300);
+        });
+    </script>
+</body>
+</html>
